@@ -1,0 +1,2565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cart on 병원급 수익 시뮬레이션 v4</title>
+  <style>
+    :root {
+      --navy: #16456f;
+      --navy-2: #0c2f4e;
+      --deep: #082236;
+      --sky: #2f8fbd;
+      --sky-2: #43b0d0;
+      --cyan: #33a9d3;
+      --orange: #e45726;
+      --orange-soft: #fff1ec;
+      --green: #0f8f64;
+      --green-soft: #e8f8f0;
+      --red: #d94a42;
+      --red-soft: #fff0ee;
+      --amber: #ca8a04;
+      --amber-soft: #fff8db;
+      --blue-soft: #dff2fa;
+      --ink: #162230;
+      --muted: #667789;
+      --line: #d9e1e8;
+      --card: #ffffff;
+      --bg: #eef3f6;
+      --shadow: 0 24px 70px rgba(8, 34, 54, 0.16);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --progress: 33.33%;
+      --be-pos: 13.33%;
+      --utilization: 33.33%;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 4%, rgba(67, 176, 208, 0.30), transparent 28%),
+        linear-gradient(180deg, #f7fafc 0%, var(--bg) 48%, #e9f0f4 100%);
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1220px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 42px;
+    }
+
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      min-height: 344px;
+      padding: clamp(28px, 4.4vw, 54px);
+      border-radius: var(--radius-xl);
+      color: #fff;
+      background:
+        linear-gradient(128deg, rgba(8, 34, 54, 0.88), rgba(22, 69, 111, 0.96)),
+        linear-gradient(135deg, var(--navy), var(--navy-2));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      top: -35%;
+      right: 33%;
+      width: 42%;
+      height: 170%;
+      background: linear-gradient(180deg, rgba(67, 176, 208, 0.78), rgba(47, 143, 189, 0.20));
+      transform: skewX(-28deg);
+      transform-origin: center;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -120px auto;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(67, 176, 208, 0.34), transparent 66%);
+    }
+
+    .hero-copy,
+    .hero-visual { position: relative; z-index: 2; }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .brand-names {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.80);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-names .divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .cart-logo {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 0 18px;
+      font-size: clamp(44px, 7vw, 76px);
+      line-height: 0.95;
+      font-weight: 1000;
+      letter-spacing: -0.09em;
+    }
+
+    .cart-logo .c { color: var(--orange); }
+    .cart-logo .art { color: var(--sky-2); }
+    .cart-logo .bar {
+      width: 1px;
+      height: 0.72em;
+      background: rgba(255, 255, 255, 0.40);
+      transform: translateY(0.04em);
+    }
+    .cart-logo .on {
+      color: #ffffff;
+      letter-spacing: -0.06em;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 12px;
+      max-width: 650px;
+      font-size: clamp(30px, 4.2vw, 52px);
+      line-height: 1.10;
+      letter-spacing: -0.055em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 620px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .hero-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .hero-points span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.90);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hero-points span::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--orange);
+    }
+
+    .hero-visual {
+      min-height: 288px;
+      display: grid;
+      place-items: center;
+    }
+
+    .visual-stack {
+      position: relative;
+      width: min(440px, 100%);
+      height: 286px;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 12px 0 auto auto;
+      width: 88%;
+      min-height: 204px;
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(20, 93, 137, 0.96), rgba(7, 42, 65, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+      padding: 18px;
+      transform: perspective(900px) rotateY(-7deg) rotateX(2deg);
+      overflow: hidden;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size: 38px 38px;
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .monitor-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: rgba(255,255,255,.78);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .dot-row { display: inline-flex; gap: 5px; }
+    .dot-row i {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.44);
+    }
+    .dot-row i:first-child { background: var(--orange); }
+    .dot-row i:nth-child(2) { background: var(--sky-2); }
+
+    .wave-row {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 72px 1fr 86px;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      margin-bottom: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: rgba(255,255,255,.82);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .wave {
+      height: 22px;
+      opacity: .94;
+      background:
+        linear-gradient(90deg, transparent 0 4%, #4de079 4% 5%, transparent 5% 11%, #4de079 11% 12%, transparent 12% 18%, #4de079 18% 19%, transparent 19% 100%),
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(77, 224, 121, 0.82) 18px 20px, transparent 20px 34px);
+      clip-path: polygon(0 58%, 5% 58%, 6% 20%, 7% 90%, 8% 58%, 18% 58%, 19% 24%, 20% 86%, 21% 58%, 34% 58%, 35% 18%, 36% 88%, 37% 58%, 52% 58%, 53% 28%, 54% 86%, 55% 58%, 71% 58%, 72% 18%, 73% 88%, 74% 58%, 100% 58%);
+    }
+
+    .nbp {
+      color: #fff;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(228, 87, 38, 0.16);
+      border: 1px solid rgba(228, 87, 38, 0.55);
+      text-align: center;
+    }
+
+    .ring-card {
+      position: absolute;
+      left: 4px;
+      bottom: 6px;
+      width: 170px;
+      height: 132px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 18px 46px rgba(0,0,0,.20);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .ring-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -44px -72px auto;
+      width: 130px;
+      height: 130px;
+      border-radius: 999px;
+      background: rgba(67, 176, 208, 0.24);
+    }
+
+    .ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 43% 45%, transparent 0 25px, #191e23 26px 37px, #30373e 38px 39px, transparent 40px),
+                  linear-gradient(145deg, #06080a, #4c535a);
+      box-shadow: inset -16px -12px 24px rgba(255,255,255,.14), inset 14px 10px 24px rgba(0,0,0,.44), 0 14px 28px rgba(0,0,0,.22);
+      transform: rotate(-18deg);
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      top: 21px;
+      right: 11px;
+      width: 14px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(67,176,208,.9), rgba(255,255,255,.55));
+      box-shadow: 0 0 12px rgba(67,176,208,.75);
+    }
+
+    .device-base {
+      position: absolute;
+      left: 42px;
+      bottom: 14px;
+      width: 84px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.16);
+      filter: blur(7px);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: var(--radius-xl);
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(217, 225, 232, 0.92);
+      box-shadow: 0 18px 48px rgba(8, 34, 54, 0.10);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 26px 28px 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      color: var(--orange);
+      font-size: 13px;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 6px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--orange);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.045em;
+      line-height: 1.18;
+    }
+
+    .panel-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+
+    .content { padding: 24px 28px 28px; }
+
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      border-radius: 18px;
+      background: #f3fbff;
+      border: 1px solid #cbeaf6;
+      color: #23536c;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 750;
+    }
+
+    .notice i {
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      margin-top: 6px;
+      border-radius: 999px;
+      background: var(--sky-2);
+      box-shadow: 0 0 0 6px rgba(67,176,208,.16);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #34485a;
+      font-size: 13px;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #ccd9e4;
+      border-radius: 15px;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 750;
+      outline: none;
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: rgba(47, 143, 189, .88);
+      box-shadow: 0 0 0 4px rgba(67, 176, 208, .16);
+    }
+
+    .plan-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .plan-button {
+      appearance: none;
+      border: 1px solid #ccd9e4;
+      border-radius: 18px;
+      background: #fff;
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .plan-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(67,176,208,.75);
+    }
+
+    .plan-button.active {
+      background: linear-gradient(180deg, #f4fcff 0%, #fff 100%);
+      border-color: rgba(47, 143, 189, .88);
+      box-shadow: 0 14px 28px rgba(47, 143, 189, .14);
+    }
+
+    .plan-button strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 1000;
+    }
+
+    .plan-button span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .device-box,
+    .claim-box {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fbfdfe;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    .box-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .box-head h3 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -0.04em;
+    }
+
+    .box-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      flex: 0 0 auto;
+      min-width: 78px;
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--deep);
+      box-shadow: 0 10px 24px rgba(8, 34, 54, .18);
+      font-weight: 1000;
+    }
+
+    .count-pill small { color: rgba(255,255,255,.70); font-size: 12px; }
+
+    .device-entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .number-wrap {
+      position: relative;
+    }
+
+    .number-wrap input {
+      padding-right: 46px;
+      font-size: 18px;
+      font-weight: 1000;
+    }
+
+    .number-wrap span {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-weight: 1000;
+      font-size: 13px;
+    }
+
+    .quick-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .quick-buttons button {
+      appearance: none;
+      border: 1px solid #ccd9e4;
+      border-radius: 13px;
+      background: #fff;
+      min-width: 48px;
+      min-height: 44px;
+      padding: 10px 12px;
+      color: #34485a;
+      font-weight: 1000;
+      cursor: pointer;
+      transition: border-color .16s ease, color .16s ease, background .16s ease;
+    }
+
+    .quick-buttons button:hover {
+      color: var(--sky);
+      border-color: rgba(67,176,208,.80);
+      background: #f5fcff;
+    }
+
+    .claim-slider-area {
+      position: relative;
+      padding: 38px 0 30px;
+      --progress: 33.33%;
+      --be-pos: 13.33%;
+    }
+
+    .zone-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 51px;
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid rgba(102, 119, 137, .17);
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red-soft) var(--be-pos), var(--green-soft) var(--be-pos), var(--green-soft) 100%);
+    }
+
+    .zone-track::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--progress);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky-2), var(--navy));
+      box-shadow: 0 0 16px rgba(47, 143, 189, .26);
+    }
+
+    input[type="range"] {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 13px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      margin-top: -9px;
+      border-radius: 999px;
+      border: 7px solid var(--sky);
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(47, 143, 189, .32);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 13px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 7px solid var(--sky);
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(47, 143, 189, .32);
+    }
+
+    .value-bubble {
+      position: absolute;
+      top: 2px;
+      left: var(--progress);
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--deep);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 1000;
+      white-space: nowrap;
+      box-shadow: 0 12px 24px rgba(8,34,54,.18);
+    }
+
+    .value-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--deep);
+    }
+
+    .break-even-marker {
+      position: absolute;
+      top: 23px;
+      left: var(--be-pos);
+      transform: translateX(-50%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .break-even-marker::after {
+      content: "";
+      display: block;
+      width: 2px;
+      height: 54px;
+      margin: 0 auto;
+      background: rgba(8, 34, 54, .42);
+    }
+
+    .break-even-label {
+      display: block;
+      transform: translateY(-5px);
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(8, 34, 54, .88);
+      font-size: 11px;
+      font-weight: 1000;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(8,34,54,.16);
+    }
+
+    .zone-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: -8px;
+      font-size: 12px;
+      font-weight: 1000;
+    }
+    .zone-labels .loss { color: var(--red); }
+    .zone-labels .profit { color: var(--green); }
+
+    .claim-manual {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .utilization-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-top: 16px;
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .utilization-card span {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .utilization-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #e9eff3;
+      overflow: hidden;
+    }
+
+    .utilization-track::before {
+      content: "";
+      display: block;
+      width: var(--utilization);
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky-2), var(--orange));
+    }
+
+    .utilization-card strong {
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 1000;
+    }
+
+    .status-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      background: #fff;
+    }
+
+    .status-dot {
+      flex: 0 0 auto;
+      width: 12px;
+      height: 12px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: var(--amber);
+      box-shadow: 0 0 0 6px var(--amber-soft);
+    }
+
+    .status-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 15px;
+      font-weight: 1000;
+      letter-spacing: -0.03em;
+    }
+
+    .status-card p {
+      margin: 0;
+      color: #4b5e70;
+      font-size: 13px;
+      line-height: 1.58;
+      font-weight: 680;
+    }
+
+    .status-card.loss { border-color: #ffc9c5; background: #fff7f6; }
+    .status-card.loss .status-dot { background: var(--red); box-shadow: 0 0 0 6px var(--red-soft); }
+    .status-card.even { border-color: #ffe28d; background: #fffaf0; }
+    .status-card.even .status-dot { background: var(--amber); box-shadow: 0 0 0 6px var(--amber-soft); }
+    .status-card.profit { border-color: #bcebd4; background: #f2fcf6; }
+    .status-card.profit .status-dot { background: var(--green); box-shadow: 0 0 0 6px var(--green-soft); }
+
+    .result-panel {
+      background: linear-gradient(180deg, #fff, #f9fcfd);
+    }
+
+    .result-headline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hospital-label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .code-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 1000;
+      white-space: nowrap;
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px;
+      margin-bottom: 16px;
+      border-radius: 28px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 90% 0%, rgba(67, 176, 208, .48), transparent 30%),
+        linear-gradient(135deg, var(--navy), var(--deep));
+      box-shadow: 0 18px 42px rgba(8, 34, 54, .18);
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      right: -72px;
+      bottom: -80px;
+      width: 230px;
+      height: 230px;
+      border: 36px solid rgba(255,255,255,.08);
+      border-radius: 999px;
+    }
+
+    .kpi-card span,
+    .kpi-card strong,
+    .kpi-card p { position: relative; z-index: 1; }
+
+    .kpi-card span {
+      display: block;
+      margin-bottom: 8px;
+      color: rgba(255,255,255,.78);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: clamp(34px, 4.5vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.065em;
+      font-weight: 1000;
+    }
+
+    .kpi-card p {
+      margin: 12px 0 0;
+      color: rgba(255,255,255,.75);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      min-height: 98px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .metric.wide { grid-column: 1 / -1; }
+
+    .metric span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 1000;
+      line-height: 1.35;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.12;
+      letter-spacing: -0.045em;
+      font-weight: 1000;
+    }
+
+    .metric small {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .metric strong.positive { color: var(--green); }
+    .metric strong.negative { color: var(--red); }
+    .metric strong.neutral { color: var(--ink); }
+
+    .fee-table {
+      overflow: hidden;
+      margin-top: 16px;
+      border: 1px solid #c9dce8;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .fee-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 42px;
+      border-bottom: 1px solid #e1e9ee;
+    }
+
+    .fee-row:last-child { border-bottom: none; }
+    .fee-row div {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .fee-row div:first-child {
+      background: #dceff8;
+      color: #143a58;
+    }
+    .fee-row div:last-child {
+      justify-content: flex-end;
+      color: #1d2d3b;
+    }
+
+    .summary-box {
+      padding: 18px;
+      margin-bottom: 16px;
+      border-radius: 22px;
+      background: #f4f9fb;
+      border: 1px solid #d3e7f0;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 1000;
+      letter-spacing: -0.03em;
+    }
+
+    .summary-box p {
+      margin: 0;
+      color: #425769;
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .brochure-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .brochure-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .brochure-item i {
+      display: block;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--sky-2));
+      opacity: .92;
+    }
+
+    .brochure-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.3;
+      font-weight: 1000;
+    }
+
+    .brochure-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .disclaimer {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+
+
+
+    .action-bar {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .print-tip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 225, 232, 0.86);
+      background: rgba(255, 255, 255, 0.84);
+      color: #425769;
+      box-shadow: 0 12px 26px rgba(8, 34, 54, 0.08);
+      font-size: 12px;
+      font-weight: 850;
+      backdrop-filter: blur(12px);
+    }
+
+    .pdf-button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--orange), #ef7b3a 46%, var(--sky));
+      box-shadow: 0 16px 34px rgba(228, 87, 38, .22), 0 8px 20px rgba(47, 143, 189, .16);
+      font-size: 14px;
+      font-weight: 1000;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .pdf-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 38px rgba(228, 87, 38, .27), 0 10px 22px rgba(47, 143, 189, .20);
+    }
+
+    .pdf-button svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .pdf-sheet {
+      --pdf-progress: 33.33%;
+      --pdf-be-pos: 13.33%;
+      display: none;
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+      background: #f4f8fb;
+      color: #142536;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Roboto, Arial, sans-serif;
+      position: relative;
+    }
+
+    .pdf-sheet * { box-sizing: border-box; }
+
+    .pdf-layout {
+      display: grid;
+      grid-template-columns: 68mm 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pdf-side {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      padding: 10mm 8mm;
+      background:
+        radial-gradient(circle at 84% 8%, rgba(67, 176, 208, 0.36), transparent 28%),
+        linear-gradient(165deg, #0b2f4d 0%, #16456f 54%, #0a2237 100%);
+    }
+
+    .pdf-side::before {
+      content: "";
+      position: absolute;
+      inset: -18mm -28mm auto auto;
+      width: 54mm;
+      height: 150mm;
+      background: linear-gradient(180deg, rgba(67,176,208,.82), rgba(67,176,208,.12));
+      transform: skewX(-24deg);
+      opacity: .86;
+    }
+
+    .pdf-side::after {
+      content: "";
+      position: absolute;
+      left: -22mm;
+      bottom: -30mm;
+      width: 80mm;
+      height: 80mm;
+      border-radius: 999px;
+      border: 10mm solid rgba(255,255,255,.07);
+    }
+
+    .pdf-side-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pdf-brand-mini {
+      display: flex;
+      gap: 3mm;
+      align-items: center;
+      margin-bottom: 16mm;
+      color: rgba(255,255,255,.78);
+      font-size: 9.5pt;
+      font-weight: 1000;
+      letter-spacing: -0.03em;
+    }
+
+    .pdf-brand-mini span:nth-child(2) {
+      width: 1px;
+      height: 11px;
+      background: rgba(255,255,255,.32);
+    }
+
+    .pdf-cart-logo {
+      display: flex;
+      align-items: center;
+      gap: 2.4mm;
+      margin-bottom: 5mm;
+      font-size: 34pt;
+      line-height: .92;
+      font-weight: 1000;
+      letter-spacing: -0.09em;
+    }
+
+    .pdf-cart-logo .c { color: var(--orange); }
+    .pdf-cart-logo .art { color: var(--sky-2); }
+    .pdf-cart-logo .bar { width: 1px; height: 22pt; background: rgba(255,255,255,.46); }
+    .pdf-cart-logo .on { color: #fff; letter-spacing: -0.06em; }
+
+    .pdf-title-side {
+      margin: 0;
+      font-size: 17pt;
+      line-height: 1.22;
+      letter-spacing: -0.055em;
+      font-weight: 1000;
+    }
+
+    .pdf-sub-side {
+      margin: 4mm 0 0;
+      color: rgba(255,255,255,.78);
+      font-size: 9.5pt;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .pdf-monitor-card {
+      margin-top: auto;
+      padding: 5mm;
+      border-radius: 7mm;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 10mm 20mm rgba(0,0,0,.16);
+    }
+
+    .pdf-monitor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255,255,255,.80);
+      font-size: 8pt;
+      font-weight: 900;
+      margin-bottom: 3mm;
+    }
+
+    .pdf-mini-wave {
+      display: grid;
+      grid-template-columns: 16mm 1fr 17mm;
+      gap: 2.5mm;
+      align-items: center;
+      min-height: 10mm;
+      padding: 2.2mm 2.5mm;
+      margin-top: 2mm;
+      border-radius: 3mm;
+      background: rgba(0,0,0,.14);
+      color: rgba(255,255,255,.84);
+      font-size: 7pt;
+      font-weight: 900;
+    }
+
+    .pdf-wave-line {
+      height: 5.5mm;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 6mm, rgba(78, 223, 121, .95) 6mm 6.7mm, transparent 6.7mm 10mm);
+      clip-path: polygon(0 58%, 6% 58%, 7% 10%, 8% 88%, 9% 58%, 25% 58%, 26% 18%, 27% 86%, 28% 58%, 48% 58%, 49% 16%, 50% 88%, 51% 58%, 73% 58%, 74% 20%, 75% 88%, 76% 58%, 100% 58%);
+      opacity: .9;
+    }
+
+    .pdf-nbp {
+      text-align: center;
+      color: #fff;
+      padding: 1.5mm 1mm;
+      border-radius: 2mm;
+      border: 1px solid rgba(228,87,38,.58);
+      background: rgba(228,87,38,.20);
+      font-size: 7pt;
+      font-weight: 1000;
+    }
+
+    .pdf-ring-block {
+      display: flex;
+      align-items: center;
+      gap: 3.5mm;
+      margin-top: 5mm;
+      color: rgba(255,255,255,.76);
+      font-size: 7.5pt;
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .pdf-ring-mini {
+      position: relative;
+      flex: 0 0 auto;
+      width: 16mm;
+      height: 16mm;
+      border-radius: 999px;
+      background: radial-gradient(circle at 43% 45%, transparent 0 4.7mm, #14191d 4.9mm 7.4mm, #3b4248 7.6mm 8.1mm, transparent 8.2mm),
+                  linear-gradient(145deg, #05070a, #58606a);
+      box-shadow: inset -3mm -2.5mm 5mm rgba(255,255,255,.12), inset 2.5mm 2mm 4.8mm rgba(0,0,0,.46);
+      transform: rotate(-16deg);
+    }
+
+    .pdf-ring-mini::after {
+      content: "";
+      position: absolute;
+      top: 4.3mm;
+      right: 2.4mm;
+      width: 2.6mm;
+      height: 4.5mm;
+      border-radius: 2mm;
+      background: linear-gradient(180deg, rgba(67,176,208,.9), rgba(255,255,255,.55));
+    }
+
+    .pdf-main {
+      padding: 8mm 8.5mm 7mm;
+      display: flex;
+      flex-direction: column;
+      gap: 4mm;
+      min-width: 0;
+    }
+
+    .pdf-topline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 7mm;
+      padding-bottom: 3.5mm;
+      border-bottom: 1px solid #d4e0e7;
+    }
+
+    .pdf-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 2mm;
+      color: var(--orange);
+      font-size: 8pt;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+      margin-bottom: 2mm;
+    }
+
+    .pdf-kicker::before {
+      content: "";
+      width: 1.4mm;
+      height: 8mm;
+      border-radius: 999px;
+      background: var(--orange);
+    }
+
+    .pdf-main h2 {
+      margin: 0;
+      font-size: 20pt;
+      line-height: 1.1;
+      letter-spacing: -0.055em;
+    }
+
+    .pdf-hospital-line {
+      margin-top: 2.2mm;
+      color: #566b7d;
+      font-size: 9pt;
+      line-height: 1.45;
+      font-weight: 850;
+    }
+
+    .pdf-datebox {
+      min-width: 42mm;
+      padding: 3.5mm 4mm;
+      border-radius: 4mm;
+      background: #fff;
+      border: 1px solid #d6e3ea;
+      text-align: right;
+      color: #52687a;
+      font-size: 8pt;
+      line-height: 1.45;
+      font-weight: 850;
+    }
+
+    .pdf-datebox strong {
+      display: block;
+      color: var(--navy);
+      font-size: 11pt;
+      font-weight: 1000;
+    }
+
+    .pdf-kpis {
+      display: grid;
+      grid-template-columns: 1.25fr .85fr .8fr;
+      gap: 4mm;
+    }
+
+    .pdf-kpi {
+      min-height: 28mm;
+      padding: 5mm;
+      border-radius: 6mm;
+      background: #fff;
+      border: 1px solid #d7e3ea;
+      box-shadow: 0 4mm 10mm rgba(8,34,54,.06);
+    }
+
+    .pdf-kpi.primary {
+      color: #fff;
+      background:
+        radial-gradient(circle at 96% 6%, rgba(67,176,208,.48), transparent 30%),
+        linear-gradient(135deg, var(--navy), var(--deep));
+      border-color: transparent;
+    }
+
+    .pdf-kpi span,
+    .pdf-metric span,
+    .pdf-mini-table span {
+      display: block;
+      color: #6a7d8d;
+      font-size: 7.5pt;
+      font-weight: 1000;
+      margin-bottom: 1.7mm;
+    }
+
+    .pdf-kpi.primary span { color: rgba(255,255,255,.78); }
+
+    .pdf-kpi strong {
+      display: block;
+      font-size: 18pt;
+      line-height: 1.04;
+      letter-spacing: -0.055em;
+      font-weight: 1000;
+    }
+
+    .pdf-kpi.primary strong { font-size: 24pt; }
+
+    .pdf-kpi small {
+      display: block;
+      margin-top: 2mm;
+      color: #6a7d8d;
+      font-size: 7.3pt;
+      line-height: 1.35;
+      font-weight: 720;
+    }
+
+    .pdf-kpi.primary small { color: rgba(255,255,255,.76); }
+
+    .pdf-value.positive { color: #0f8f64; }
+    .pdf-value.negative { color: #d94a42; }
+    .pdf-value.neutral { color: #142536; }
+    .pdf-kpi.primary .pdf-value { color: #fff; }
+
+    .pdf-info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3mm;
+    }
+
+    .pdf-metric {
+      min-height: 22mm;
+      padding: 3.4mm 3.6mm;
+      border-radius: 4.5mm;
+      border: 1px solid #d7e3ea;
+      background: #fff;
+    }
+
+    .pdf-metric strong {
+      display: block;
+      color: #162230;
+      font-size: 12pt;
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+      font-weight: 1000;
+    }
+
+    .pdf-metric small {
+      display: block;
+      margin-top: 1.5mm;
+      color: #718293;
+      font-size: 7.2pt;
+      line-height: 1.3;
+      font-weight: 720;
+    }
+
+    .pdf-middle {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 4mm;
+      align-items: stretch;
+    }
+
+    .pdf-break-card,
+    .pdf-fee-card {
+      padding: 4.2mm;
+      border-radius: 5mm;
+      background: #fff;
+      border: 1px solid #d7e3ea;
+    }
+
+    .pdf-section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 4mm;
+      align-items: center;
+      margin-bottom: 3.5mm;
+      font-size: 10pt;
+      font-weight: 1000;
+      letter-spacing: -0.035em;
+    }
+
+    .pdf-section-title span {
+      color: #5f7485;
+      font-size: 7.6pt;
+      font-weight: 850;
+    }
+
+    .pdf-break-track {
+      position: relative;
+      height: 8.5mm;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red-soft) 0%, var(--red-soft) var(--pdf-be-pos), var(--green-soft) var(--pdf-be-pos), var(--green-soft) 100%);
+      border: 1px solid rgba(102,119,137,.15);
+      overflow: hidden;
+      margin: 9mm 0 4mm;
+    }
+
+    .pdf-break-track::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--pdf-progress);
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky-2), var(--navy));
+    }
+
+    .pdf-break-track::after {
+      content: "";
+      position: absolute;
+      left: var(--pdf-be-pos);
+      top: -2mm;
+      width: 1.2mm;
+      height: 13mm;
+      background: #142536;
+      border-radius: 999px;
+      transform: translateX(-50%);
+    }
+
+    .pdf-break-labels {
+      display: flex;
+      justify-content: space-between;
+      color: #637789;
+      font-size: 7.5pt;
+      font-weight: 900;
+    }
+
+    .pdf-break-labels b:first-child { color: var(--red); }
+    .pdf-break-labels b:last-child { color: var(--green); }
+
+    .pdf-break-note {
+      margin: 4mm 0 0;
+      color: #435b6e;
+      font-size: 8.2pt;
+      line-height: 1.48;
+      font-weight: 780;
+    }
+
+    .pdf-fee-table {
+      border: 1px solid #c6dbe6;
+      border-radius: 3.5mm;
+      overflow: hidden;
+    }
+
+    .pdf-fee-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 9mm;
+      border-bottom: 1px solid #dce7ed;
+    }
+
+    .pdf-fee-row:last-child { border-bottom: none; }
+    .pdf-fee-row div {
+      display: flex;
+      align-items: center;
+      padding: 2mm 3mm;
+      font-size: 8.2pt;
+      font-weight: 950;
+    }
+    .pdf-fee-row div:first-child { color: #16456f; background: #dceff8; }
+    .pdf-fee-row div:last-child { justify-content: flex-end; color: #192c3a; }
+
+    .pdf-summary {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 4mm;
+      align-items: stretch;
+      margin-top: auto;
+    }
+
+    .pdf-summary-text {
+      padding: 4.2mm 4.7mm;
+      border-radius: 5mm;
+      background: #eef8fc;
+      border: 1px solid #cce6f1;
+    }
+
+    .pdf-summary-text strong {
+      display: block;
+      margin-bottom: 2mm;
+      color: #162230;
+      font-size: 10pt;
+      font-weight: 1000;
+    }
+
+    .pdf-summary-text p {
+      margin: 0;
+      color: #40576a;
+      font-size: 8.5pt;
+      line-height: 1.55;
+      font-weight: 760;
+    }
+
+    .pdf-feature-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2mm;
+    }
+
+    .pdf-feature {
+      display: grid;
+      grid-template-columns: 8mm 1fr;
+      gap: 2.4mm;
+      align-items: center;
+      padding: 2.6mm 3mm;
+      border-radius: 4mm;
+      border: 1px solid #d7e3ea;
+      background: #fff;
+    }
+
+    .pdf-feature i {
+      display: block;
+      width: 8mm;
+      height: 8mm;
+      border-radius: 2.6mm;
+      background: linear-gradient(135deg, var(--orange), var(--sky-2));
+    }
+
+    .pdf-feature strong {
+      display: block;
+      color: #162230;
+      font-size: 8.5pt;
+      line-height: 1.22;
+      font-weight: 1000;
+    }
+
+    .pdf-feature small {
+      display: block;
+      color: #667789;
+      font-size: 7pt;
+      line-height: 1.25;
+      font-weight: 720;
+    }
+
+    .pdf-footnote {
+      margin: 2.2mm 0 0;
+      color: #7a8b99;
+      font-size: 6.6pt;
+      line-height: 1.35;
+      font-weight: 650;
+    }
+
+
+
+    /* One-page PDF compact tuning */
+    .pdf-layout { grid-template-columns: 62mm 1fr; }
+    .pdf-side { padding: 7mm 6mm; }
+    .pdf-brand-mini { margin-bottom: 11mm; font-size: 8.4pt; }
+    .pdf-cart-logo { font-size: 29pt; margin-bottom: 4mm; gap: 1.8mm; }
+    .pdf-cart-logo .bar { height: 18pt; }
+    .pdf-title-side { font-size: 15pt; line-height: 1.18; }
+    .pdf-sub-side { margin-top: 3mm; font-size: 8pt; line-height: 1.45; }
+    .pdf-monitor-card { padding: 3.6mm; border-radius: 5.5mm; }
+    .pdf-monitor-head { font-size: 7.1pt; margin-bottom: 2mm; }
+    .pdf-mini-wave { grid-template-columns: 13mm 1fr 14mm; min-height: 8.5mm; padding: 1.7mm 2mm; gap: 1.8mm; margin-top: 1.6mm; font-size: 6.4pt; }
+    .pdf-nbp { font-size: 6.4pt; padding: 1.2mm .8mm; }
+    .pdf-ring-block { margin-top: 3.8mm; gap: 2.7mm; font-size: 6.7pt; line-height: 1.35; }
+    .pdf-ring-mini { width: 12.5mm; height: 12.5mm; }
+
+    .pdf-main { padding: 6mm 6.5mm 5.5mm; gap: 2.6mm; }
+    .pdf-topline { padding-bottom: 2.3mm; gap: 4mm; }
+    .pdf-kicker { font-size: 7.2pt; margin-bottom: 1.2mm; }
+    .pdf-kicker::before { height: 6mm; }
+    .pdf-main h2 { font-size: 16.5pt; line-height: 1.08; white-space: nowrap; }
+    .pdf-hospital-line { margin-top: 1.4mm; font-size: 8pt; }
+    .pdf-datebox { min-width: 35mm; padding: 2.6mm 3mm; border-radius: 3.3mm; font-size: 7.2pt; }
+    .pdf-datebox strong { font-size: 9.6pt; }
+
+    .pdf-kpis { gap: 2.5mm; }
+    .pdf-kpi { min-height: 21mm; padding: 3.2mm 3.5mm; border-radius: 4.4mm; }
+    .pdf-kpi span, .pdf-metric span, .pdf-mini-table span { font-size: 6.9pt; margin-bottom: 1.2mm; }
+    .pdf-kpi strong { font-size: 13.8pt; }
+    .pdf-kpi.primary strong { font-size: 20pt; }
+    .pdf-kpi small { margin-top: 1.4mm; font-size: 6.5pt; line-height: 1.25; }
+
+    .pdf-info-grid { gap: 2.1mm; }
+    .pdf-metric { min-height: 16.2mm; padding: 2.4mm 2.8mm; border-radius: 3.5mm; }
+    .pdf-metric strong { font-size: 10.5pt; line-height: 1.05; }
+    .pdf-metric small { margin-top: 1.1mm; font-size: 6.3pt; line-height: 1.2; }
+
+    .pdf-middle { gap: 2.7mm; }
+    .pdf-break-card, .pdf-fee-card { padding: 3mm; border-radius: 4mm; }
+    .pdf-section-title { margin-bottom: 2.5mm; font-size: 9pt; }
+    .pdf-section-title span { font-size: 6.8pt; }
+    .pdf-break-track { height: 6.5mm; margin: 5.5mm 0 2.4mm; }
+    .pdf-break-track::after { height: 10mm; top: -1.8mm; }
+    .pdf-break-labels { font-size: 6.8pt; }
+    .pdf-break-note { margin-top: 3mm; font-size: 7.3pt; line-height: 1.38; }
+    .pdf-fee-row { min-height: 7.5mm; }
+    .pdf-fee-row div { padding: 1.5mm 2.4mm; font-size: 7.2pt; }
+
+    .pdf-summary { gap: 2.7mm; }
+    .pdf-summary-text { padding: 3mm 3.5mm; border-radius: 4mm; }
+    .pdf-summary-text strong { margin-bottom: 1.4mm; font-size: 8.8pt; }
+    .pdf-summary-text p { font-size: 7.4pt; line-height: 1.38; }
+    .pdf-feature-list { gap: 1.5mm; }
+    .pdf-feature { grid-template-columns: 6.5mm 1fr; gap: 2mm; padding: 2mm 2.4mm; border-radius: 3.3mm; }
+    .pdf-feature i { width: 6.5mm; height: 6.5mm; border-radius: 2mm; }
+    .pdf-feature strong { font-size: 7.4pt; }
+    .pdf-feature small { font-size: 6.4pt; line-height: 1.15; }
+    .pdf-footnote { margin-top: 1.7mm; font-size: 5.9pt; line-height: 1.25; }
+
+
+    /* Additional one-page print fit: fixed compact metric rows */
+    .pdf-info-grid { grid-template-rows: repeat(2, 17mm); align-items: stretch; }
+    .pdf-metric { min-height: 0; height: 17mm; }
+    .pdf-metric span { margin-bottom: .8mm; }
+    .pdf-metric small { margin-top: .8mm; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+
+      html,
+      body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+
+      body {
+        min-height: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .shell {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .action-bar,
+      .hero-panel,
+      .main-grid {
+        display: none !important;
+      }
+
+      .pdf-sheet {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        overflow: hidden !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .hero-panel,
+      .main-grid { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 250px; }
+      .visual-stack { height: 250px; }
+    }
+
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 24px, 1220px); padding-top: 20px; }
+      .hero-panel { padding: 28px 22px; border-radius: 26px; }
+      .brand-row { display: block; margin-bottom: 22px; }
+      .badge-top { margin-top: 12px; }
+      .main-grid { gap: 14px; }
+      .panel { border-radius: 26px; }
+      .panel-head, .content { padding-left: 20px; padding-right: 20px; }
+      .form-grid,
+      .plan-toggle,
+      .metric-grid,
+      .brochure-strip { grid-template-columns: 1fr; }
+      .metric.wide { grid-column: auto; }
+      .device-entry,
+      .claim-manual { grid-template-columns: 1fr; }
+      .quick-buttons { justify-content: flex-start; }
+      .screen { width: 98%; right: -16px; }
+      .ring-card { left: -10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="action-bar" aria-label="PDF 저장 영역">
+      <div class="print-tip">현재 입력값으로 1페이지 제안서 PDF를 저장합니다.</div>
+      <button type="button" class="pdf-button" id="savePdfButton">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20h12v-2H6v2Zm12-9h-3V3H9v8H6l6 6 6-6Z"/></svg>
+        PDF로 저장하기
+      </button>
+    </div>
+    <section class="hero-panel" aria-label="Cart on 수익 시뮬레이션 소개">
+      <div class="hero-copy">
+        <div class="brand-row">
+          <div class="brand-names">
+            <span>DAEWOONG</span>
+            <span class="divider"></span>
+            <span>SkyLabs</span>
+          </div>
+          <span class="badge-top">병원급 제안용 ROI Calculator</span>
+        </div>
+
+        <div class="cart-logo" aria-label="Cart on">
+          <span class="c">C</span><span class="art">ART</span><span class="bar"></span><span class="on">ON</span>
+        </div>
+        <h1>병동 혈압 모니터링의 스마트한 시작</h1>
+        <p>병원급 의료기관을 대상으로 도입 대수와 대당 월 청구 건수를 입력하면 E6547 수가 기준의 월·연간 예상 수익과 손익분기 구간을 자동 계산합니다.</p>
+        <div class="hero-points">
+          <span>24시간 혈압측정검사 E6547</span>
+          <span>대당 월 사용료 반영</span>
+          <span>손익분기 구간 표시</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-stack">
+          <div class="screen">
+            <div class="monitor-head">
+              <span>thynC™ Monitoring</span>
+              <span class="dot-row"><i></i><i></i><i></i></span>
+            </div>
+            <div class="wave-row"><span>1301 bed 03</span><div class="wave"></div><div class="nbp">144/101</div></div>
+            <div class="wave-row"><span>1301 bed 04</span><div class="wave"></div><div class="nbp">132/89</div></div>
+            <div class="wave-row"><span>1302 bed 01</span><div class="wave"></div><div class="nbp">128/84</div></div>
+          </div>
+          <div class="ring-card">
+            <div class="device-base"></div>
+            <div class="ring"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid" aria-label="Cart on 수익 시뮬레이션 계산기">
+      <section class="panel control-panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Simulation Input</div>
+            <h2>시뮬레이션 조건</h2>
+            <p class="panel-note">병원급 제안 기준으로 의원 선택지는 제외했습니다.</p>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="notice">
+            <i></i>
+            <div>월 청구 건수는 <b>대당 기준</b>으로 입력합니다. 전체 월 청구 건수는 <b>도입 대수 × 대당 월 청구 건수</b>로 자동 계산됩니다.</div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="hospitalName">병원명</label>
+              <input id="hospitalName" type="text" placeholder="예: OO병원 / OO종합병원" value="OO병원" />
+            </div>
+            <div class="field full">
+              <label for="hospitalType">의료기관 유형</label>
+              <select id="hospitalType">
+                <option value="병원" selected>병원 · 16,832원</option>
+                <option value="종합병원">종합병원 · 17,633원</option>
+                <option value="상급종합병원">상급종합병원 · 18,434원</option>
+              </select>
+            </div>
+          </div>
+
+          <label>구독 방식</label>
+          <div class="plan-toggle" role="group" aria-label="구독 방식 선택">
+            <button type="button" class="plan-button active" data-plan="monthly">
+              <strong>월 구독</strong>
+              <span>대당 58,000원 / 월<br />연간 696,000원</span>
+            </button>
+            <button type="button" class="plan-button" data-plan="yearly">
+              <strong>연 구독</strong>
+              <span>대당 660,000원 / 년<br />월 환산 55,000원</span>
+            </button>
+          </div>
+
+          <div class="device-box">
+            <div class="box-head">
+              <div>
+                <h3>도입 대수</h3>
+                <p>Cart on을 몇 대 도입하는지 입력합니다.</p>
+              </div>
+              <div class="count-pill"><span id="deviceCountText">3</span><small>대</small></div>
+            </div>
+            <div class="device-entry">
+              <div class="number-wrap">
+                <input id="deviceInput" type="number" min="1" max="100" step="1" value="3" aria-label="Cart on 도입 대수" />
+                <span>대</span>
+              </div>
+              <div class="quick-buttons" aria-label="빠른 도입 대수 선택">
+                <button type="button" data-device="1">1</button>
+                <button type="button" data-device="3">3</button>
+                <button type="button" data-device="5">5</button>
+                <button type="button" data-device="10">10</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="claim-box">
+            <div class="box-head">
+              <div>
+                <h3>대당 월 청구 건수</h3>
+                <p>24시간 검사 기준, 대당 월 0~30건 범위로 조정합니다.</p>
+              </div>
+              <div class="count-pill"><span id="claimCountText">10</span><small>건/대</small></div>
+            </div>
+
+            <div class="claim-slider-area" id="claimSliderArea">
+              <div class="value-bubble" id="valueBubble">10건/대</div>
+              <div class="break-even-marker" id="breakEvenMarker">
+                <span class="break-even-label" id="breakEvenMarkerText">손익분기 4건/대</span>
+              </div>
+              <div class="zone-track" aria-hidden="true"></div>
+              <input id="claimSlider" type="range" min="0" max="30" step="1" value="10" aria-label="대당 월 청구 건수 슬라이더" />
+            </div>
+
+            <div class="zone-labels">
+              <span class="loss">손실 구간</span>
+              <span class="profit">수익 구간</span>
+            </div>
+
+            <div class="claim-manual">
+              <div class="number-wrap">
+                <input id="claimInput" type="number" min="0" max="30" step="1" value="10" aria-label="대당 월 청구 건수 직접 입력" />
+                <span>건</span>
+              </div>
+              <div class="quick-buttons" aria-label="빠른 대당 월 청구 건수 선택">
+                <button type="button" data-count="5">5</button>
+                <button type="button" data-count="10">10</button>
+                <button type="button" data-count="20">20</button>
+                <button type="button" data-count="30">30</button>
+              </div>
+            </div>
+
+            <div class="utilization-card" id="utilizationCard">
+              <div>
+                <span>대당 월간 활용률</span>
+                <div class="utilization-track"></div>
+              </div>
+              <strong id="utilizationText">33.3%</strong>
+            </div>
+
+            <div class="status-card profit" id="statusCard">
+              <div class="status-dot"></div>
+              <div>
+                <strong id="statusTitle">손익분기 초과</strong>
+                <p id="statusDescription">대당 월 10건 기준으로 손익분기점 대당 월 4건을 초과했습니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Result</div>
+            <h2>예상 수익 결과</h2>
+            <p class="panel-note" id="hospitalLabel">OO병원 · 병원 · 3대 도입</p>
+          </div>
+          <div class="code-badge">E6547 적용</div>
+        </div>
+
+        <div class="content">
+          <div class="kpi-card">
+            <span>예상 연간 순수익</span>
+            <strong id="yearlyProfitMain">3,971,520원</strong>
+            <p id="kpiSubText">3대 도입, 대당 월 10건 청구, 월 구독 기준입니다.</p>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>적용 수가</span>
+              <strong id="appliedFee">16,832원</strong>
+              <small id="appliedFeeNote">E6547 종별 수가 기준</small>
+            </div>
+            <div class="metric">
+              <span>전체 월 청구 건수</span>
+              <strong id="totalClaimCount">30건</strong>
+              <small id="totalClaimSub">3대 × 10건/대</small>
+            </div>
+            <div class="metric">
+              <span>월 청구 매출</span>
+              <strong id="monthlyRevenue">504,960원</strong>
+              <small>E6547 수가 × 전체 청구 건수</small>
+            </div>
+            <div class="metric">
+              <span>Cart on 월 사용료</span>
+              <strong id="monthlyCost">174,000원</strong>
+              <small id="monthlyCostSub">58,000원 × 3대</small>
+            </div>
+            <div class="metric">
+              <span>월 순수익</span>
+              <strong id="monthlyProfit" class="positive">330,960원</strong>
+              <small>월 청구 매출 - 월 사용료</small>
+            </div>
+            <div class="metric">
+              <span>연간 사용료 차감 후 ROI</span>
+              <strong id="roi" class="positive">190.2%</strong>
+              <small>연간 순수익 / 연간 사용료</small>
+            </div>
+            <div class="metric wide">
+              <span>손익분기 청구 건수</span>
+              <strong id="breakEvenCount">대당 월 4건 · 전체 월 12건</strong>
+              <small id="breakEvenSub">대당 월 사용료를 회수하는 최소 청구 건수입니다.</small>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <strong>자동 요약</strong>
+            <p id="summaryText">OO병원은 병원 수가 16,832원 기준, 3대 도입 후 대당 월 10건 청구 시 전체 월 30건 청구가 가능합니다. Cart on 사용료 차감 후 월 330,960원, 연간 3,971,520원의 순수익이 예상됩니다.</p>
+          </div>
+
+          <div class="fee-table" aria-label="병원급 E6547 종별 수가">
+            <div class="fee-row"><div>상급종합병원</div><div>18,434원</div></div>
+            <div class="fee-row"><div>종합병원</div><div>17,633원</div></div>
+            <div class="fee-row"><div>병원</div><div>16,832원</div></div>
+          </div>
+
+          <div class="brochure-strip">
+            <div class="brochure-item">
+              <i></i>
+              <strong>자동 혈압 모니터링</strong>
+              <span>반지 형태 착용, 반복 측정 업무 부담 완화</span>
+            </div>
+            <div class="brochure-item">
+              <i></i>
+              <strong>thynC™ 대시보드</strong>
+              <span>측정·기록·데이터 축적 흐름 시각화</span>
+            </div>
+            <div class="brochure-item">
+              <i></i>
+              <strong>E6547 수가</strong>
+              <span>24시간 혈압측정검사 급여 기준 해당 시</span>
+            </div>
+          </div>
+
+          <p class="disclaimer">※ 본 계산기는 영업 제안용 수익 시뮬레이션입니다. 실제 청구 가능 여부는 환자 상태, 처방, 급여 기준, 기관별 운영 방식에 따라 달라질 수 있습니다. 사용료는 대당 과금 기준으로 계산했습니다.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="pdf-sheet" id="pdfSheet" aria-label="Cart on PDF 출력용 1페이지 요약">
+      <div class="pdf-layout">
+        <aside class="pdf-side">
+          <div class="pdf-side-inner">
+            <div class="pdf-brand-mini"><strong>DAEWOONG</strong><span></span><strong>SkyLabs</strong></div>
+            <div class="pdf-cart-logo" aria-label="Cart on"><span class="c">C</span><span class="art">ART</span><span class="bar"></span><span class="on">ON</span></div>
+            <h1 class="pdf-title-side">병원급<br />수익 시뮬레이션</h1>
+            <p class="pdf-sub-side">E6547 24시간 혈압측정검사 수가와 Cart on 대당 사용료를 기준으로 산출한 제안용 ROI 요약입니다.</p>
+
+            <div class="pdf-monitor-card">
+              <div class="pdf-monitor-head"><span>thynC™ Monitoring</span><span>E6547</span></div>
+              <div class="pdf-mini-wave"><span>bed 03</span><div class="pdf-wave-line"></div><div class="pdf-nbp">144/101</div></div>
+              <div class="pdf-mini-wave"><span>bed 04</span><div class="pdf-wave-line"></div><div class="pdf-nbp">132/89</div></div>
+              <div class="pdf-mini-wave"><span>bed 01</span><div class="pdf-wave-line"></div><div class="pdf-nbp">128/84</div></div>
+              <div class="pdf-ring-block"><div class="pdf-ring-mini"></div><div>반지 형태 착용 기반 자동 혈압 모니터링 흐름을 시각화했습니다.</div></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="pdf-main">
+          <header class="pdf-topline">
+            <div>
+              <div class="pdf-kicker">ROI Proposal</div>
+              <h2>Cart on 도입 예상 수익 결과</h2>
+              <div class="pdf-hospital-line" id="pdfHospitalLine">OO병원 · 병원 · 3대 도입 · 월 구독</div>
+            </div>
+            <div class="pdf-datebox">
+              <span>작성일</span>
+              <strong id="pdfDate">-</strong>
+              <span>1페이지 요약본</span>
+            </div>
+          </header>
+
+          <section class="pdf-kpis" aria-label="핵심 수익 지표">
+            <div class="pdf-kpi primary">
+              <span>예상 연간 순수익</span>
+              <strong class="pdf-value" id="pdfYearlyProfit">+3,971,520원</strong>
+              <small id="pdfKpiNote">3대 도입, 대당 월 10건 청구 기준</small>
+            </div>
+            <div class="pdf-kpi">
+              <span>월 순수익</span>
+              <strong class="pdf-value" id="pdfMonthlyProfit">+330,960원</strong>
+              <small>Cart on 사용료 차감 후</small>
+            </div>
+            <div class="pdf-kpi">
+              <span>ROI</span>
+              <strong class="pdf-value" id="pdfRoi">+190.2%</strong>
+              <small>연간 사용료 대비</small>
+            </div>
+          </section>
+
+          <section class="pdf-info-grid" aria-label="계산 기준">
+            <div class="pdf-metric"><span>도입 대수</span><strong id="pdfDeviceCount">3대</strong><small>대당 과금 기준</small></div>
+            <div class="pdf-metric"><span>대당 월 청구</span><strong id="pdfClaimPerDevice">10건/대</strong><small>슬라이더 입력값</small></div>
+            <div class="pdf-metric"><span>전체 월 청구</span><strong id="pdfTotalClaims">30건</strong><small id="pdfTotalClaimSub">3대 × 10건/대</small></div>
+            <div class="pdf-metric"><span>적용 수가</span><strong id="pdfAppliedFee">16,832원</strong><small id="pdfAppliedFeeSub">병원 E6547</small></div>
+            <div class="pdf-metric"><span>월 청구 매출</span><strong id="pdfMonthlyRevenue">504,960원</strong><small>E6547 × 전체 청구</small></div>
+            <div class="pdf-metric"><span>월 사용료</span><strong id="pdfMonthlyCost">174,000원</strong><small id="pdfMonthlyCostSub">58,000원 × 3대</small></div>
+            <div class="pdf-metric"><span>손익분기</span><strong id="pdfBreakEven">4건/대</strong><small id="pdfBreakEvenSub">전체 월 12건</small></div>
+            <div class="pdf-metric"><span>구독 방식</span><strong id="pdfPlanName">월 구독</strong><small id="pdfPlanSub">대당 58,000원/월</small></div>
+          </section>
+
+          <section class="pdf-middle">
+            <div class="pdf-break-card">
+              <div class="pdf-section-title">손익분기 구간 <span id="pdfBreakTitleSub">대당 월 4건부터 수익 구간</span></div>
+              <div class="pdf-break-track" aria-hidden="true"></div>
+              <div class="pdf-break-labels"><b>손실 구간</b><span id="pdfCurrentCountLabel">현재 10건/대</span><b>수익 구간</b></div>
+              <p class="pdf-break-note" id="pdfBreakNote">현재 대당 월 10건 기준으로 손익분기점 대당 월 4건을 초과했습니다.</p>
+            </div>
+
+            <div class="pdf-fee-card">
+              <div class="pdf-section-title">E6547 종별 수가 <span>24시간 혈압측정검사</span></div>
+              <div class="pdf-fee-table">
+                <div class="pdf-fee-row"><div>상급종합병원</div><div>18,434원</div></div>
+                <div class="pdf-fee-row"><div>종합병원</div><div>17,633원</div></div>
+                <div class="pdf-fee-row"><div>병원</div><div>16,832원</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pdf-summary">
+            <div>
+              <div class="pdf-summary-text">
+                <strong>자동 요약</strong>
+                <p id="pdfSummaryText">OO병원은 병원 수가 16,832원 기준, 3대 도입 후 대당 월 10건 청구 시 전체 월 30건 청구가 가능합니다. Cart on 사용료 차감 후 월 +330,960원, 연간 +3,971,520원의 순수익이 예상됩니다.</p>
+              </div>
+              <p class="pdf-footnote">※ 본 자료는 영업 제안용 시뮬레이션입니다. 실제 청구 가능 여부는 환자 상태, 처방, 급여 기준 및 기관별 운영 방식에 따라 달라질 수 있습니다.</p>
+            </div>
+            <div class="pdf-feature-list">
+              <div class="pdf-feature"><i></i><div><strong>자동 혈압 모니터링</strong><small>반복 측정 업무 부담 완화</small></div></div>
+              <div class="pdf-feature"><i></i><div><strong>thynC™ 대시보드</strong><small>측정·기록·데이터 축적 흐름</small></div></div>
+              <div class="pdf-feature"><i></i><div><strong>24시간 검사 수가</strong><small>E6547 급여 기준 해당 시 청구</small></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const feeTable = {
+      "상급종합병원": 18434,
+      "종합병원": 17633,
+      "병원": 16832
+    };
+
+    const monthlySubscriptionFee = 58000;
+    const yearlySubscriptionFee = 660000;
+    const yearlyMonthlyEquivalent = yearlySubscriptionFee / 12;
+
+    let selectedPlan = "monthly";
+
+    const hospitalNameEl = document.getElementById("hospitalName");
+    const hospitalTypeEl = document.getElementById("hospitalType");
+    const planButtons = document.querySelectorAll(".plan-button");
+
+    const deviceInput = document.getElementById("deviceInput");
+    const deviceCountText = document.getElementById("deviceCountText");
+
+    const claimSlider = document.getElementById("claimSlider");
+    const claimInput = document.getElementById("claimInput");
+    const claimCountText = document.getElementById("claimCountText");
+    const claimSliderArea = document.getElementById("claimSliderArea");
+    const valueBubble = document.getElementById("valueBubble");
+    const breakEvenMarker = document.getElementById("breakEvenMarker");
+    const breakEvenMarkerText = document.getElementById("breakEvenMarkerText");
+    const utilizationCard = document.getElementById("utilizationCard");
+    const utilizationText = document.getElementById("utilizationText");
+
+    const statusCard = document.getElementById("statusCard");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusDescription = document.getElementById("statusDescription");
+
+    const hospitalLabel = document.getElementById("hospitalLabel");
+    const yearlyProfitMain = document.getElementById("yearlyProfitMain");
+    const kpiSubText = document.getElementById("kpiSubText");
+    const appliedFeeEl = document.getElementById("appliedFee");
+    const appliedFeeNote = document.getElementById("appliedFeeNote");
+    const totalClaimCountEl = document.getElementById("totalClaimCount");
+    const totalClaimSub = document.getElementById("totalClaimSub");
+    const monthlyRevenueEl = document.getElementById("monthlyRevenue");
+    const monthlyCostEl = document.getElementById("monthlyCost");
+    const monthlyCostSub = document.getElementById("monthlyCostSub");
+    const monthlyProfitEl = document.getElementById("monthlyProfit");
+    const roiEl = document.getElementById("roi");
+    const breakEvenCountEl = document.getElementById("breakEvenCount");
+    const breakEvenSub = document.getElementById("breakEvenSub");
+    const summaryText = document.getElementById("summaryText");
+
+    const savePdfButton = document.getElementById("savePdfButton");
+    const pdfSheet = document.getElementById("pdfSheet");
+    const pdfHospitalLine = document.getElementById("pdfHospitalLine");
+    const pdfDate = document.getElementById("pdfDate");
+    const pdfYearlyProfit = document.getElementById("pdfYearlyProfit");
+    const pdfKpiNote = document.getElementById("pdfKpiNote");
+    const pdfMonthlyProfit = document.getElementById("pdfMonthlyProfit");
+    const pdfRoi = document.getElementById("pdfRoi");
+    const pdfDeviceCount = document.getElementById("pdfDeviceCount");
+    const pdfClaimPerDevice = document.getElementById("pdfClaimPerDevice");
+    const pdfTotalClaims = document.getElementById("pdfTotalClaims");
+    const pdfTotalClaimSub = document.getElementById("pdfTotalClaimSub");
+    const pdfAppliedFee = document.getElementById("pdfAppliedFee");
+    const pdfAppliedFeeSub = document.getElementById("pdfAppliedFeeSub");
+    const pdfMonthlyRevenue = document.getElementById("pdfMonthlyRevenue");
+    const pdfMonthlyCost = document.getElementById("pdfMonthlyCost");
+    const pdfMonthlyCostSub = document.getElementById("pdfMonthlyCostSub");
+    const pdfBreakEven = document.getElementById("pdfBreakEven");
+    const pdfBreakEvenSub = document.getElementById("pdfBreakEvenSub");
+    const pdfPlanName = document.getElementById("pdfPlanName");
+    const pdfPlanSub = document.getElementById("pdfPlanSub");
+    const pdfBreakTitleSub = document.getElementById("pdfBreakTitleSub");
+    const pdfCurrentCountLabel = document.getElementById("pdfCurrentCountLabel");
+    const pdfBreakNote = document.getElementById("pdfBreakNote");
+    const pdfSummaryText = document.getElementById("pdfSummaryText");
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function parseInteger(value, fallback) {
+      const parsed = parseInt(value, 10);
+      return Number.isNaN(parsed) ? fallback : parsed;
+    }
+
+    function getDeviceCount() {
+      return clamp(parseInteger(deviceInput.value, 1), Number(deviceInput.min), Number(deviceInput.max));
+    }
+
+    function getClaimCount(value) {
+      return clamp(parseInteger(value, 0), Number(claimSlider.min), Number(claimSlider.max));
+    }
+
+    function formatWon(value) {
+      return Math.round(value).toLocaleString("ko-KR") + "원";
+    }
+
+    function formatSignedWon(value) {
+      const rounded = Math.round(value);
+      const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";
+      return sign + Math.abs(rounded).toLocaleString("ko-KR") + "원";
+    }
+
+    function formatPercent(value) {
+      const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+      return sign + Math.abs(value).toLocaleString("ko-KR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) + "%";
+    }
+
+    function setValueClass(element, value) {
+      element.classList.remove("positive", "negative", "neutral");
+      if (value > 0) element.classList.add("positive");
+      else if (value < 0) element.classList.add("negative");
+      else element.classList.add("neutral");
+    }
+
+    function syncClaimCount(value) {
+      const claimCount = getClaimCount(value);
+      claimSlider.value = claimCount;
+      claimInput.value = claimCount;
+      calculateSimulation();
+    }
+
+    function syncDeviceCount(value) {
+      const deviceCount = clamp(parseInteger(value, 1), Number(deviceInput.min), Number(deviceInput.max));
+      deviceInput.value = deviceCount;
+      calculateSimulation();
+    }
+
+    function updateSliderVisual(claimCount, breakEvenPerDevice) {
+      const max = Number(claimSlider.max);
+      const progress = clamp((claimCount / max) * 100, 0, 100);
+      const breakEvenPosition = clamp((breakEvenPerDevice / max) * 100, 0, 100);
+      const utilization = clamp((claimCount / max) * 100, 0, 100);
+
+      claimSliderArea.style.setProperty("--progress", progress + "%");
+      claimSliderArea.style.setProperty("--be-pos", breakEvenPosition + "%");
+      utilizationCard.style.setProperty("--utilization", utilization + "%");
+
+      valueBubble.textContent = claimCount.toLocaleString("ko-KR") + "건/대";
+      breakEvenMarkerText.textContent = "손익분기 " + breakEvenPerDevice.toLocaleString("ko-KR") + "건/대";
+      utilizationText.textContent = (claimCount / max * 100).toLocaleString("ko-KR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }) + "%";
+
+      breakEvenMarker.style.display = breakEvenPerDevice > max ? "none" : "block";
+    }
+
+    function updateBreakEvenStatus(claimCount, deviceCount, breakEvenPerDevice, monthlyProfit) {
+      const totalBreakEven = breakEvenPerDevice * deviceCount;
+      statusCard.classList.remove("loss", "even", "profit");
+
+      if (claimCount < breakEvenPerDevice) {
+        const needed = breakEvenPerDevice - claimCount;
+        statusCard.classList.add("loss");
+        statusTitle.textContent = "손익분기까지 대당 " + needed.toLocaleString("ko-KR") + "건 필요";
+        statusDescription.textContent = "현재 대당 월 " + claimCount.toLocaleString("ko-KR") + "건, 전체 월 " + (claimCount * deviceCount).toLocaleString("ko-KR") + "건 기준으로 월 순수익은 " + formatSignedWon(monthlyProfit) + "입니다. 대당 월 " + breakEvenPerDevice.toLocaleString("ko-KR") + "건, 전체 월 " + totalBreakEven.toLocaleString("ko-KR") + "건부터 수익 구간으로 전환됩니다.";
+      } else if (claimCount === breakEvenPerDevice) {
+        statusCard.classList.add("even");
+        statusTitle.textContent = "손익분기점 도달";
+        statusDescription.textContent = "현재 대당 월 " + claimCount.toLocaleString("ko-KR") + "건, 전체 월 " + (claimCount * deviceCount).toLocaleString("ko-KR") + "건 기준으로 Cart on 사용료를 거의 회수하는 구간입니다. 추가 청구 건수부터 순수익이 커집니다.";
+      } else {
+        const exceeded = claimCount - breakEvenPerDevice;
+        statusCard.classList.add("profit");
+        statusTitle.textContent = "손익분기 초과 +" + exceeded.toLocaleString("ko-KR") + "건/대";
+        statusDescription.textContent = "현재 대당 월 " + claimCount.toLocaleString("ko-KR") + "건, 전체 월 " + (claimCount * deviceCount).toLocaleString("ko-KR") + "건 기준으로 손익분기점 대당 월 " + breakEvenPerDevice.toLocaleString("ko-KR") + "건을 초과했습니다. 월 순수익은 " + formatSignedWon(monthlyProfit) + "입니다.";
+      }
+    }
+
+    function setPdfValueClass(element, value) {
+      if (!element) return;
+      element.classList.remove("positive", "negative", "neutral");
+      if (value > 0) element.classList.add("positive");
+      else if (value < 0) element.classList.add("negative");
+      else element.classList.add("neutral");
+    }
+
+    function formatToday() {
+      const today = new Date();
+      return today.toLocaleDateString("ko-KR", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+    }
+
+    function updatePdfSheet(data) {
+      const planName = data.selectedPlan === "monthly" ? "월 구독" : "연 구독";
+      const planSub = data.selectedPlan === "monthly" ? "대당 58,000원/월" : "대당 660,000원/년";
+      const maxClaim = Number(claimSlider.max);
+      const progress = clamp((data.claimCountPerDevice / maxClaim) * 100, 0, 100);
+      const breakEvenPosition = clamp((data.breakEvenPerDevice / maxClaim) * 100, 0, 100);
+
+      pdfSheet.style.setProperty("--pdf-progress", progress + "%");
+      pdfSheet.style.setProperty("--pdf-be-pos", breakEvenPosition + "%");
+
+      pdfHospitalLine.textContent = data.hospitalName + " · " + data.hospitalType + " · " + data.deviceCount.toLocaleString("ko-KR") + "대 도입 · " + planName;
+      pdfDate.textContent = formatToday();
+      pdfYearlyProfit.textContent = formatSignedWon(data.yearlyProfit);
+      pdfKpiNote.textContent = data.deviceCount.toLocaleString("ko-KR") + "대 도입, 대당 월 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건 청구 기준";
+      pdfMonthlyProfit.textContent = formatSignedWon(data.monthlyProfit);
+      pdfRoi.textContent = formatPercent(data.roi);
+
+      pdfDeviceCount.textContent = data.deviceCount.toLocaleString("ko-KR") + "대";
+      pdfClaimPerDevice.textContent = data.claimCountPerDevice.toLocaleString("ko-KR") + "건/대";
+      pdfTotalClaims.textContent = data.totalClaimCount.toLocaleString("ko-KR") + "건";
+      pdfTotalClaimSub.textContent = data.deviceCount.toLocaleString("ko-KR") + "대 × " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건/대";
+      pdfAppliedFee.textContent = formatWon(data.appliedFee);
+      pdfAppliedFeeSub.textContent = data.hospitalType + " E6547";
+      pdfMonthlyRevenue.textContent = formatWon(data.monthlyRevenue);
+      pdfMonthlyCost.textContent = formatWon(data.monthlyCost);
+      pdfMonthlyCostSub.textContent = formatWon(data.monthlyFeePerDevice) + " × " + data.deviceCount.toLocaleString("ko-KR") + "대";
+      pdfBreakEven.textContent = data.breakEvenPerDevice.toLocaleString("ko-KR") + "건/대";
+      pdfBreakEvenSub.textContent = "전체 월 " + data.totalBreakEven.toLocaleString("ko-KR") + "건";
+      pdfPlanName.textContent = planName;
+      pdfPlanSub.textContent = planSub;
+
+      pdfBreakTitleSub.textContent = "대당 월 " + data.breakEvenPerDevice.toLocaleString("ko-KR") + "건부터 수익 구간";
+      pdfCurrentCountLabel.textContent = "현재 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건/대";
+
+      if (data.claimCountPerDevice < data.breakEvenPerDevice) {
+        const needed = data.breakEvenPerDevice - data.claimCountPerDevice;
+        pdfBreakNote.textContent = "현재 대당 월 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건 기준, 손익분기까지 대당 " + needed.toLocaleString("ko-KR") + "건이 추가로 필요합니다.";
+      } else if (data.claimCountPerDevice === data.breakEvenPerDevice) {
+        pdfBreakNote.textContent = "현재 대당 월 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건 기준으로 손익분기점에 도달했습니다. 추가 청구 건수부터 순수익이 증가합니다.";
+      } else {
+        const exceeded = data.claimCountPerDevice - data.breakEvenPerDevice;
+        pdfBreakNote.textContent = "현재 대당 월 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건 기준으로 손익분기점 대당 월 " + data.breakEvenPerDevice.toLocaleString("ko-KR") + "건을 " + exceeded.toLocaleString("ko-KR") + "건 초과했습니다.";
+      }
+
+      pdfSummaryText.textContent = data.hospitalName + "은 " + data.hospitalType + " 수가 " + formatWon(data.appliedFee) + " 기준, " + data.deviceCount.toLocaleString("ko-KR") + "대 도입 후 대당 월 " + data.claimCountPerDevice.toLocaleString("ko-KR") + "건 청구 시 전체 월 " + data.totalClaimCount.toLocaleString("ko-KR") + "건 청구가 가능합니다. Cart on 사용료 차감 후 월 " + formatSignedWon(data.monthlyProfit) + ", 연간 " + formatSignedWon(data.yearlyProfit) + "의 순수익이 예상됩니다.";
+
+      setPdfValueClass(pdfMonthlyProfit, data.monthlyProfit);
+      setPdfValueClass(pdfRoi, data.roi);
+    }
+
+    function calculateSimulation() {
+      const hospitalName = hospitalNameEl.value.trim() || "병원";
+      const hospitalType = hospitalTypeEl.value;
+      const appliedFee = feeTable[hospitalType];
+      const deviceCount = getDeviceCount();
+      const claimCountPerDevice = getClaimCount(claimInput.value);
+      const totalClaimCount = deviceCount * claimCountPerDevice;
+
+      const monthlyFeePerDevice = selectedPlan === "monthly" ? monthlySubscriptionFee : yearlyMonthlyEquivalent;
+      const yearlyFeePerDevice = selectedPlan === "monthly" ? monthlySubscriptionFee * 12 : yearlySubscriptionFee;
+      const monthlyCost = monthlyFeePerDevice * deviceCount;
+      const yearlyCost = yearlyFeePerDevice * deviceCount;
+
+      const monthlyRevenue = totalClaimCount * appliedFee;
+      const yearlyRevenue = monthlyRevenue * 12;
+      const monthlyProfit = monthlyRevenue - monthlyCost;
+      const yearlyProfit = yearlyRevenue - yearlyCost;
+      const roi = yearlyCost === 0 ? 0 : (yearlyProfit / yearlyCost) * 100;
+
+      const breakEvenPerDevice = Math.ceil(monthlyFeePerDevice / appliedFee);
+      const totalBreakEven = breakEvenPerDevice * deviceCount;
+
+      deviceCountText.textContent = deviceCount.toLocaleString("ko-KR");
+      claimCountText.textContent = claimCountPerDevice.toLocaleString("ko-KR");
+      hospitalLabel.textContent = hospitalName + " · " + hospitalType + " · " + deviceCount.toLocaleString("ko-KR") + "대 도입";
+
+      yearlyProfitMain.textContent = formatSignedWon(yearlyProfit);
+      kpiSubText.textContent = deviceCount.toLocaleString("ko-KR") + "대 도입, 대당 월 " + claimCountPerDevice.toLocaleString("ko-KR") + "건 청구, " + (selectedPlan === "monthly" ? "월 구독" : "연 구독") + " 기준입니다.";
+
+      appliedFeeEl.textContent = formatWon(appliedFee);
+      appliedFeeNote.textContent = hospitalType + " E6547 수가 기준";
+      totalClaimCountEl.textContent = totalClaimCount.toLocaleString("ko-KR") + "건";
+      totalClaimSub.textContent = deviceCount.toLocaleString("ko-KR") + "대 × " + claimCountPerDevice.toLocaleString("ko-KR") + "건/대";
+      monthlyRevenueEl.textContent = formatWon(monthlyRevenue);
+      monthlyCostEl.textContent = formatWon(monthlyCost);
+      monthlyCostSub.textContent = formatWon(monthlyFeePerDevice) + " × " + deviceCount.toLocaleString("ko-KR") + "대";
+      monthlyProfitEl.textContent = formatSignedWon(monthlyProfit);
+      roiEl.textContent = formatPercent(roi);
+      breakEvenCountEl.textContent = "대당 월 " + breakEvenPerDevice.toLocaleString("ko-KR") + "건 · 전체 월 " + totalBreakEven.toLocaleString("ko-KR") + "건";
+      breakEvenSub.textContent = "사용료 " + formatWon(monthlyFeePerDevice) + "/대 기준 최소 청구 건수입니다.";
+
+      setValueClass(monthlyProfitEl, monthlyProfit);
+      setValueClass(roiEl, roi);
+
+      summaryText.textContent = hospitalName + "은 " + hospitalType + " 수가 " + formatWon(appliedFee) + " 기준, " + deviceCount.toLocaleString("ko-KR") + "대 도입 후 대당 월 " + claimCountPerDevice.toLocaleString("ko-KR") + "건 청구 시 전체 월 " + totalClaimCount.toLocaleString("ko-KR") + "건 청구가 가능합니다. Cart on 사용료 차감 후 월 " + formatSignedWon(monthlyProfit) + ", 연간 " + formatSignedWon(yearlyProfit) + "의 순수익이 예상됩니다.";
+
+      updatePdfSheet({
+        hospitalName,
+        hospitalType,
+        appliedFee,
+        deviceCount,
+        claimCountPerDevice,
+        totalClaimCount,
+        selectedPlan,
+        monthlyFeePerDevice,
+        monthlyCost,
+        monthlyRevenue,
+        monthlyProfit,
+        yearlyProfit,
+        roi,
+        breakEvenPerDevice,
+        totalBreakEven
+      });
+
+      updateSliderVisual(claimCountPerDevice, breakEvenPerDevice);
+      updateBreakEvenStatus(claimCountPerDevice, deviceCount, breakEvenPerDevice, monthlyProfit);
+    }
+
+    claimSlider.addEventListener("input", function () {
+      syncClaimCount(claimSlider.value);
+    });
+
+    claimInput.addEventListener("input", function () {
+      syncClaimCount(claimInput.value);
+    });
+
+    claimInput.addEventListener("blur", function () {
+      syncClaimCount(claimInput.value);
+    });
+
+    deviceInput.addEventListener("input", calculateSimulation);
+    deviceInput.addEventListener("blur", function () {
+      syncDeviceCount(deviceInput.value);
+    });
+
+    hospitalNameEl.addEventListener("input", calculateSimulation);
+    hospitalTypeEl.addEventListener("change", calculateSimulation);
+
+    planButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        selectedPlan = button.dataset.plan;
+        planButtons.forEach(function (otherButton) {
+          otherButton.classList.toggle("active", otherButton === button);
+        });
+        calculateSimulation();
+      });
+    });
+
+    document.querySelectorAll(".quick-buttons button[data-count]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        syncClaimCount(button.dataset.count);
+      });
+    });
+
+    document.querySelectorAll(".quick-buttons button[data-device]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        syncDeviceCount(button.dataset.device);
+      });
+    });
+
+    if (savePdfButton) {
+      savePdfButton.addEventListener("click", function () {
+        calculateSimulation();
+        requestAnimationFrame(function () {
+          window.print();
+        });
+      });
+    }
+
+    calculateSimulation();
+  </script>
+</body>
+</html>
